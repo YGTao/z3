@@ -1535,9 +1535,11 @@ bool cmd_context::try_mk_pdecl_app(symbol const & s, unsigned num_args, expr * c
 
     for (auto* a : dt.plugin().get_accessors(s)) {
         // other datatypes can have an accessor with the same name
-        if (a->get_def().name() != args[0]->get_sort()->get_name())
+        if (a->get_def().params().size() != dt.get_datatype_num_parameter_sorts(args[0]->get_sort()))
             continue;
         fn = a->instantiate(args[0]->get_sort());
+        if (fn->get_domain(0) != args[0]->get_sort())
+            continue;
         r = m().mk_app(fn, num_args, args);
         return true;
     }
